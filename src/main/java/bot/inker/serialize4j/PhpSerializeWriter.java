@@ -17,10 +17,9 @@ public final class PhpSerializeWriter implements Closeable, AutoCloseable {
         this.writer = writer;
     }
 
-    public void writeValue(PhpValue value) throws IOException {
+    public void writeValue(@NonNull PhpValue value) throws IOException {
         if (value == null) {
-            writer.append("N;");
-            return;
+            throw new IllegalArgumentException("Value cannot be null");
         }
 
         Deque<SerializeTask> stack = new ArrayDeque<>();

@@ -14,6 +14,9 @@ public final class PhpSerializeReader implements Closeable, AutoCloseable {
     private final @NonNull Reader reader;
 
     public PhpSerializeReader(@NonNull Reader reader) {
+        if (reader == null) {
+            throw new IllegalArgumentException("Reader cannot be null");
+        }
         this.reader = reader;
     }
 
@@ -50,7 +53,11 @@ public final class PhpSerializeReader implements Closeable, AutoCloseable {
         if (nextChar == -1) {
             throw new IOException("Unexpected end of stream while reading value type");
         }
-        return PhpSerializeValueType.fromChar((char) nextChar);
+        try {
+            return PhpSerializeValueType.fromChar((char) nextChar);
+        } catch (IllegalArgumentException e) {
+            throw new IOException("Unknown PHP serialize value type: " + (char) nextChar, e);
+        }
     }
 
     public @NonNull PhpValue nextValue() throws IOException {
@@ -85,7 +92,13 @@ public final class PhpSerializeReader implements Closeable, AutoCloseable {
                     if (intChar != ';') {
                         throw new IOException("Expected ';' at the end of integer");
                     }
-                    currentValue = PhpInteger.of(Long.parseLong(intBuilder.toString()));
+                    long longValue;
+                    try {
+                        longValue = Long.parseLong(intBuilder.toString());
+                    } catch (NumberFormatException e) {
+                        throw new IOException("Invalid integer format: " + intBuilder, e);
+                    }
+                    currentValue = PhpInteger.of(longValue);
                     break;
 
                 case DOUBLE:
@@ -98,7 +111,13 @@ public final class PhpSerializeReader implements Closeable, AutoCloseable {
                     if (doubleChar != ';') {
                         throw new IOException("Expected ';' at the end of double");
                     }
-                    currentValue = PhpDouble.of(Double.parseDouble(doubleBuilder.toString()));
+                    double doubleValue = 0.0;
+                    try {
+                        doubleValue = Double.parseDouble(doubleBuilder.toString());
+                    } catch (NumberFormatException e) {
+                        throw new IOException("Invalid double format: " + doubleBuilder, e);
+                    }
+                    currentValue = PhpDouble.of(doubleValue);
                     break;
 
                 case STRING:

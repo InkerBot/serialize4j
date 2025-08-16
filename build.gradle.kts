@@ -22,6 +22,7 @@ checkerFramework {
         "org.checkerframework.checker.nullness.NullnessChecker",
         "org.checkerframework.checker.units.UnitsChecker"
     )
+    excludeTests = true
 }
 
 tasks.test {

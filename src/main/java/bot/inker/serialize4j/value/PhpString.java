@@ -10,6 +10,9 @@ public final class PhpString extends PhpPrimitive {
     private final @NonNull String value;
 
     private PhpString(@NonNull String value) {
+        if (value == null) {
+            throw new IllegalArgumentException("String value cannot be null.");
+        }
         this.value = value;
     }
 

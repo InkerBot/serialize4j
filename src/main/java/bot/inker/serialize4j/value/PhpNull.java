@@ -21,6 +21,11 @@ public final class PhpNull extends PhpPrimitive {
     }
 
     @Override
+    public @NonNull String asString() {
+        return "null";
+    }
+
+    @Override
     public @NonNull String toString() {
         return "null";
     }

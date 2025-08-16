@@ -10,11 +10,17 @@ public final class PhpObject extends PhpMapValue {
     private final @NonNull String phpClass;
 
     public PhpObject(@NonNull String phpClass) {
+        if (phpClass == null) {
+            throw new IllegalArgumentException("PHP class name cannot be null.");
+        }
         this.phpClass = phpClass;
     }
 
     public PhpObject(@NonNull String phpClass, int initialCapacity) {
         super(initialCapacity);
+        if (phpClass == null) {
+            throw new IllegalArgumentException("PHP class name cannot be null.");
+        }
         this.phpClass = phpClass;
     }
 

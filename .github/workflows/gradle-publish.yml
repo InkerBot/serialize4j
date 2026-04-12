@@ -40,6 +40,6 @@ jobs:
       - name: Publish to GitHub Packages
         run: ./gradlew publish
         env:
-          MAVEN_REPO_URL: https://maven.pkg.github.com/InkerBot/kook4j
+          MAVEN_REPO_URL: https://maven.pkg.github.com/InkerBot/serialize4j
           MAVEN_USERNAME: ${{ github.actor }}
           MAVEN_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

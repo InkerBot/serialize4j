@@ -24,26 +24,43 @@ handling of PHP serialized strings with full support for all PHP data types.
 #### Gradle
 
 ```groovy
+repositories {
+    maven {
+        url 'https://ghr.inkerbot.bot/serialize4j'
+    }
+}
+
 dependencies {
-    implementation 'bot.inker.serialize4j:serialize4j:1.0-SNAPSHOT'
+    implementation 'bot.inker.serialize4j:serialize4j:1.0.0'
 }
 ```
 
 #### Gradle Kotlin
 
 ```kotlin
+repositories {
+    maven('https://ghr.inkerbot.bot/serialize4j')
+}
+
 dependencies {
-    implementation("bot.inker.serialize4j:serialize4j:1.0-SNAPSHOT")
+    implementation("bot.inker.serialize4j:serialize4j:1.0.0")
 }
 ```
 
 #### Maven
 
 ```xml
+<repositories>
+    <repository>
+        <id>inkerbot-ghr</id>
+        <url>https://ghr.inkerbot.bot/serialize4j</url>
+    </repository>
+</repositories>
+
 <dependency>
     <groupId>bot.inker.serialize4j</groupId>
     <artifactId>serialize4j</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
 </dependency>
 ```
 
@@ -210,12 +227,8 @@ long userId = ((PhpInteger) session.get(PhpValue.ofString("user_id"))).value();
 String username = session.get(PhpValue.ofString("username")).asString();
 long lastLogin = ((PhpInteger) session.get(PhpValue.ofString("last_login"))).value();
 
-System.out.
-
-println("User: "+username +" (ID: "+userId+")");
-System.out.
-
-println("Last login: "+Instant.ofEpochSecond(lastLogin));
+System.out.println("User: "+username +" (ID: "+userId+")");
+System.out.println("Last login: "+Instant.ofEpochSecond(lastLogin));
 ```
 
 #### Converting Java Objects to PHP Format

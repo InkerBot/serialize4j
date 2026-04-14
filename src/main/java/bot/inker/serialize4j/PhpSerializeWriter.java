@@ -10,9 +10,30 @@ import java.util.Map;
 
 public final class PhpSerializeWriter implements Closeable, AutoCloseable {
     private final Writer writer;
+    private final char[] numBuf = new char[20];
 
     public PhpSerializeWriter(Writer writer) {
         this.writer = writer;
+    }
+
+    private void writeInt(int value) throws IOException {
+        writeLong(value);
+    }
+
+    private void writeLong(long value) throws IOException {
+        if (value == Long.MIN_VALUE) {
+            writer.write("-9223372036854775808");
+            return;
+        }
+        boolean neg = value < 0;
+        if (neg) value = -value;
+        int i = numBuf.length;
+        do {
+            numBuf[--i] = (char) ('0' + (int) (value % 10));
+            value /= 10;
+        } while (value != 0);
+        if (neg) numBuf[--i] = '-';
+        writer.write(numBuf, i, numBuf.length - i);
     }
 
     public void writeValue(@NonNull PhpValue value) throws IOException {
@@ -32,7 +53,7 @@ public final class PhpSerializeWriter implements Closeable, AutoCloseable {
                 break;
             case INTEGER:
                 writer.write("i:");
-                writer.write(Long.toString(((PhpInteger) currentValue).value()));
+                writeLong(((PhpInteger) currentValue).value());
                 writer.write(';');
                 break;
             case DOUBLE:
@@ -43,7 +64,7 @@ public final class PhpSerializeWriter implements Closeable, AutoCloseable {
             case STRING: {
                 String str = ((PhpString) currentValue).value();
                 writer.write("s:");
-                writer.write(Integer.toString(str.length()));
+                writeInt(str.length());
                 writer.write(":\"");
                 writer.write(str);
                 writer.write("\";");
@@ -52,7 +73,7 @@ public final class PhpSerializeWriter implements Closeable, AutoCloseable {
             case ARRAY: {
                 PhpArray arrayValue = (PhpArray) currentValue;
                 writer.write("a:");
-                writer.write(Integer.toString(arrayValue.size()));
+                writeInt(arrayValue.size());
                 writer.write(":{");
                 for (Map.Entry<PhpValue, PhpValue> entry : arrayValue.entrySet()) {
                     processValue(entry.getKey());
@@ -65,11 +86,11 @@ public final class PhpSerializeWriter implements Closeable, AutoCloseable {
                 PhpObject objectValue = (PhpObject) currentValue;
                 String className = objectValue.phpClass();
                 writer.write("O:");
-                writer.write(Integer.toString(className.length()));
+                writeInt(className.length());
                 writer.write(":\"");
                 writer.write(className);
                 writer.write("\":");
-                writer.write(Integer.toString(objectValue.size()));
+                writeInt(objectValue.size());
                 writer.write(":{");
                 for (Map.Entry<PhpValue, PhpValue> entry : objectValue.entrySet()) {
                     processValue(entry.getKey());

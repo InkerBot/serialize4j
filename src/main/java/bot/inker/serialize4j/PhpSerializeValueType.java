@@ -18,11 +18,16 @@ public enum PhpSerializeValueType {
     }
 
     public static @NonNull PhpSerializeValueType fromChar(char typeChar) {
-        for (PhpSerializeValueType valueType : values()) {
-            if (valueType.typeChar == typeChar) {
-                return valueType;
-            }
+        switch (typeChar) {
+            case 's': return STRING;
+            case 'i': return INTEGER;
+            case 'd': return DOUBLE;
+            case 'b': return BOOLEAN;
+            case 'N': return NULL;
+            case 'a': return ARRAY;
+            case 'O': return OBJECT;
+            default:
+                throw new IllegalArgumentException("Unknown PHP serialize value type: " + typeChar);
         }
-        throw new IllegalArgumentException("Unknown PHP serialize value type: " + typeChar);
     }
 }
